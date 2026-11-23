@@ -55,3 +55,5 @@ tests/
 
 # dagster
 **/.tmp*/
+
+cache_*.parquet

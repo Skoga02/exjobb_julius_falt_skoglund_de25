@@ -1,0 +1,20 @@
+name: dbt_ws
+version: "1.0.0"
+config-version: 2
+profile: dbt_ws
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  dbt_ws:
+    src:
+      +materialized: view
+      +schema: src
+    core:
+      +materialized: table
+      +schema: core
+    marts:
+      +materialized: table
+      +schema: marts
