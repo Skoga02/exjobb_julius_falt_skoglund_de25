@@ -1,0 +1,56 @@
+// Core layer: star schema with two fact tables sharing conformed dimensions.
+// Both facts have the same grain: one row per price area per hour (UTC).
+
+Table dim_area {
+  area_id       varchar [pk, note: 'SE1-SE4']
+  area_name     varchar [note: 'e.g. Norra Sverige']
+  station_id    int     [note: 'SMHI station representing the area']
+  station_name  varchar
+  latitude      float
+  longitude     float
+}
+
+Table dim_datetime {
+  hour_utc     timestamp_ntz [pk]
+  hour_local   timestamp_ntz [note: 'Europe/Stockholm']
+  date_local   date
+  year         int
+  month        int
+  weekday      int           [note: '0 = Monday']
+  hour_of_day  int           [note: 'local hour']
+  is_weekend   boolean
+}
+
+Table fct_price_hourly {
+  area_id             varchar       [ref: > dim_area.area_id]
+  hour_utc            timestamp_ntz [ref: > dim_datetime.hour_utc]
+  price_sek_per_kwh   float         [note: 'average of 1 (hourly) or 4 (15-min) rows']
+  price_eur_per_kwh   float
+  exchange_rate       float
+  source_intervals    int           [note: '1 or 4, shows original resolution']
+
+  indexes { (area_id, hour_utc) [pk] }
+}
+
+Table fct_weather_hourly {
+  area_id        varchar       [ref: > dim_area.area_id]
+  hour_utc       timestamp_ntz [ref: > dim_datetime.hour_utc]
+  temperature_c  float         [note: 'NULL if the hour is missing for this parameter']
+  wind_speed_ms  float         [note: 'NULL if missing']
+  is_suspect     boolean       [note: 'SMHI quality flag Y']
+
+  indexes { (area_id, hour_utc) [pk] }
+}
+
+// Marts layer: not part of the star schema, built by joining the facts.
+// Drawn here for documentation only.
+Table mart_price_weather {
+  area_id            varchar
+  hour_utc           timestamp_ntz
+  price_sek_per_kwh  float
+  temperature_c      float
+  wind_speed_ms      float
+  has_weather        boolean [note: 'false for tomorrow prices and missing hours']
+
+  Note: 'left join fct_price_hourly -> fct_weather_hourly on (area_id, hour_utc)'
+}
