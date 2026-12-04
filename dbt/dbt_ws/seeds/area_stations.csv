@@ -1,0 +1,5 @@
+area_id,area_name,station_id,station_name,latitude,longitude
+SE1,Luleå,162860,Luleå-Kallax Flygplats,65.543,22.124
+SE2,Sundsvall,127310,Sundsvall-Timrå Flygplats,62.5246,17.441
+SE3,Stockholm,97400,Stockholm-Arlanda Flygplats,59.6269,17.9545
+SE4,Malmö,52350,Malmö A,55.5715,13.0708
