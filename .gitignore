@@ -49,9 +49,6 @@ tempCodeRunnerFile.py
 target/
 dbt_packages/
 logs/
-.env
-macros/
-tests/
 
 # dagster
 **/.tmp*/
