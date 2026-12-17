@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: mart_price_weather
+    description: >
+      Hourly electricity price and weather per price area (UTC), joined and ready for the dashboard.
+      Prices include tomorrow's already published prices, which have no weather yet (has_weather = false).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [area_id, hour_utc]
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('fct_price_hourly')
+    columns:
+      - name: area_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [SE1, SE2, SE3, SE4]
+      - name: area_name
+        data_tests: [not_null]
+      - name: hour_utc
+        data_tests: [not_null]
+      - name: price_sek_per_kwh
+        description: Average price for the hour. Negative prices are legitimate and kept.
+        data_tests: [not_null]
+      - name: temperature_c
+        description: NULL when there is no observation for the hour.
+      - name: wind_speed_ms
+        description: NULL when there is no observation for the hour.
+      - name: is_suspect
+        description: True when SMHI gave quality flag Y for the hour.
+        data_tests: [not_null]
+      - name: has_weather
+        description: False for hours without any observation, including prices published for tomorrow.
+        data_tests: [not_null]
