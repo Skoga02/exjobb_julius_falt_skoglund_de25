@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: dim_area
+    description: One row per price area (SE1-SE4) with the SMHI station that represents it.
+    columns:
+      - name: area_id
+        data_tests: [unique, not_null]
+      - name: station_id
+        data_tests: [unique, not_null]
+
+  - name: dim_datetime
+    description: One row per hour in UTC, with local time attributes (Europe/Stockholm).
+    columns:
+      - name: hour_utc
+        data_tests: [unique, not_null]
+
+  - name: fct_price_hourly
+    description: >
+      Electricity price per area and hour (UTC). 15-minute prices are averaged to hourly.
+      Negative prices are legitimate market prices and are kept.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [area_id, hour_utc]
+    columns:
+      - name: area_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_area')
+                field: area_id
+      - name: hour_utc
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_datetime')
+                field: hour_utc
+      - name: price_sek_per_kwh
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -5
+                max_value: 15
+              config:
+                severity: warn   # spikes are real market events, so only warning
+      - name: source_intervals
+        description: 1 for hourly source prices, 4 for 15-minute source prices.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 4]
+
+  - name: fct_weather_hourly
+    description: >
+      Temperature and wind speed per area and hour (UTC). Missing hours have no row and are not imputed.
+      is_suspect is true when SMHI gave quality flag Y.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [area_id, hour_utc]
+    columns:
+      - name: area_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_area')
+                field: area_id
+      - name: hour_utc
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_datetime')
+                field: hour_utc
+      - name: temperature_c
+        description: NULL when only wind was observed that hour.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -50
+                max_value: 40
+      - name: wind_speed_ms
+        description: NULL when only temperature was observed that hour.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 40
