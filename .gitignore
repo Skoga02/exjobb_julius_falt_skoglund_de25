@@ -49,11 +49,10 @@ tempCodeRunnerFile.py
 target/
 dbt_packages/
 logs/
-.env
-macros/
-tests/
 
 # dagster
 **/.tmp*/
 
 cache_*.parquet
+
+secrets.toml
