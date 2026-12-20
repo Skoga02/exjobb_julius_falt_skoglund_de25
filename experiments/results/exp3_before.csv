@@ -1,0 +1,11 @@
+scenario,rows_affected,detected,tests_flagged
+baseline,0,False,
+null_price,32,True,"not_null_fct_price_hourly_price_sek_per_kwh [fail, 14]; not_null_mart_price_weather_price_sek_per_kwh [fail, 14]; not_null_src_elprices_price_sek_per_kwh [fail, 32]"
+duplicate_rows,32,True,"accepted_values_fct_price_hourly_source_intervals__1__4 [fail, 2]; dbt_utils_unique_combination_of_columns_src_elprices_area__time_start [fail, 32]"
+price_out_of_range,32,True,"dbt_utils_accepted_range_fct_price_hourly_price_sek_per_kwh__15___5 [warn, 14]"
+price_sign_flip,31,False,
+missing_price_hours,20,True,"assert_gaps_fct_price_hourly [fail, 1]"
+wrong_area_code,32,True,"accepted_values_fct_price_hourly_source_intervals__1__4 [fail, 1]; accepted_values_src_elprices_area__SE1__SE2__SE3__SE4 [fail, 1]; assert_gaps_fct_price_hourly [fail, 5]; dbt_utils_equal_rowcount_mart_price_weather_ref_fct_price_hourly_ [fail, 32]; relationships_fct_price_hourly_area_id__area_id__ref_dim_area_ [fail, 32]"
+future_timestamp,32,True,"accepted_values_fct_price_hourly_source_intervals__1__4 [fail, 1]; assert_gaps_fct_price_hourly [fail, 4]; dbt_utils_equal_rowcount_mart_price_weather_ref_fct_price_hourly_ [fail, 32]; relationships_fct_price_hourly_hour_utc__hour_utc__ref_dim_datetime_ [fail, 32]"
+temperature_out_of_range,15,True,"dbt_utils_accepted_range_fct_weather_hourly_temperature_c__40___50 [fail, 15]"
+missing_weather_hours,40,False,
