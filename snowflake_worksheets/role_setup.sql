@@ -54,3 +54,10 @@ SET stmt = 'GRANT ROLE ENGINEER TO USER "' || CURRENT_USER() || '"';
 EXECUTE IMMEDIATE $stmt;
 
 GRANT ROLE ENGINEER TO ROLE SYSADMIN;
+
+-- For experiment 3
+use role accountadmin;
+grant create schema on database elec_db to role engineer;
+
+use role accountadmin;
+revoke create schema on database elec_db from role engineer;
