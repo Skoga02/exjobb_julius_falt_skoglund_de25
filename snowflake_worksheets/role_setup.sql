@@ -4,6 +4,9 @@ CREATE SCHEMA IF NOT EXISTS ELEC_DB.RAW;
 CREATE SCHEMA IF NOT EXISTS ELEC_DB.SRC;
 CREATE SCHEMA IF NOT EXISTS ELEC_DB.CORE;
 CREATE SCHEMA IF NOT EXISTS ELEC_DB.MARTS;
+CREATE SCHEMA IF NOT EXISTS ELEC_DB.exp1_full;
+CREATE SCHEMA IF NOT EXISTS ELEC_DB.exp1_inc;
+CREATE SCHEMA IF NOT EXISTS ELEC_DB.exp1_inc_staging;
 
 USE ROLE SECURITYADMIN;
 
@@ -56,8 +59,13 @@ EXECUTE IMMEDIATE $stmt;
 GRANT ROLE ENGINEER TO ROLE SYSADMIN;
 
 -- For experiment 3
-use role accountadmin;
+USE ROLE ACCOUNTADMIN;
 grant create schema on database elec_db to role engineer;
 
-use role accountadmin;
 revoke create schema on database elec_db from role engineer;
+
+GRANT ALL ON SCHEMA ELEC_DB.exp1_full TO ROLE loader;
+
+GRANT ALL ON SCHEMA ELEC_DB.exp1_inc TO ROLE loader;
+
+GRANT ALL ON SCHEMA ELEC_DB.exp1_inc_staging TO ROLE loader;
