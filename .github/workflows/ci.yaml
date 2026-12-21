@@ -23,3 +23,25 @@ jobs:
 
             - name: Ruff format check
               run: uv run ruff format --check .
+
+    dbt-parse:
+        runs-on: ubuntu-latest
+        env:
+            DBT_PROFILES_DIR: ${{ github.workspace }}/dbt/ci
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+              with:
+                  python-version: "3.13"
+
+            - run: uv sync --package dbt
+
+            - name: Install dbt packages
+              working-directory: dbt/dbt_ws
+              run: uv run dbt deps
+
+            - name: Check that the dbt project parses
+              working-directory: dbt/dbt_ws
+              run: uv run dbt parse
