@@ -8,6 +8,18 @@ observations_utc as (
         value,
         quality_flag
     from src_observations
+),
+
+-- Only used by experiments/exp2_materializations.py (cutoff var and incremental runs)
+filtered as (
+    select * from observations_utc
+    where 1 = 1
+    {% if var('cutoff', none) %}
+        and hour_utc <= '{{ var("cutoff") }}'
+    {% endif %}
+    {% if is_incremental() %}
+        and hour_utc > (select max(hour_utc) from {{ this }})
+    {% endif %}
 )
 
 select
@@ -16,5 +28,5 @@ select
     max(case when parameter = 'temperature' then value end) as temperature_c,
     max(case when parameter = 'wind_speed' then value end) as wind_speed_ms,
     max(case when quality_flag = 'Y' then 1 else 0 end) = 1 as is_suspect
-from observations_utc
+from filtered
 group by area, hour_utc

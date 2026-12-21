@@ -15,10 +15,14 @@ models:
     core:
       +materialized: table
       +schema: core
+      fct:
+        # Overridden by experiments/exp2_materializations.py via --vars; defaults to table.
+        +materialized: "{{ var('fct_mat', 'table') }}"
+        +unique_key: [area_id, hour_utc]
     marts:
       +materialized: table
       +schema: marts
-    
+
 seeds:
   dbt_ws:
     +schema: core

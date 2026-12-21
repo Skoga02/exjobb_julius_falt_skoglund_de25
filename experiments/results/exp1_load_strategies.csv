@@ -1,0 +1,7 @@
+variant,rep,seconds,requests,rows_price,rows_smhi,key_differences
+full,1,67.9,6068,273900,287856,
+incremental,1,17.9,56,273900,287856,0
+full,2,65.8,6068,273900,287856,
+incremental,2,19.7,56,273900,287856,0
+full,3,58.1,6068,273900,287856,
+incremental,3,18.7,56,273900,287856,0

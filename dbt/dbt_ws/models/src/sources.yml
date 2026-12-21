@@ -4,7 +4,8 @@ sources:
   - name: raw
     description: Tables loaded by dlt (simple_ingest.py).
     database: elec_db
-    schema: raw
+    # The schema can be overridden with --vars (used by experiments/exp3_error_detection.py)
+    schema: "{{ var('raw_schema', 'raw') }}"
     # dlt stores the load time as an epoch string in _dlt_load_id
     config:
       loaded_at_field: "to_timestamp_tz(_dlt_load_id::float)"
