@@ -1,0 +1,14 @@
+# Dummy profile for CI: `dbt parse` only reads the project, it needs no real credentials.
+dbt_ws:
+  target: ci
+  outputs:
+    ci:
+      type: snowflake
+      account: dummy
+      user: dummy
+      password: dummy
+      role: dummy
+      database: elec_db
+      warehouse: dummy
+      schema: dbt_ci
+      threads: 1
