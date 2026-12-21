@@ -66,7 +66,7 @@ def query_ms(cur, sql: str) -> float:
     cur.execute(sql)
     cur.fetchall()
     query_id = cur.sfqid
-    time.sleep(2)  
+    time.sleep(2)
     cur.execute(
         "select total_elapsed_time from table(information_schema.query_history_by_session("
         "result_limit => 100)) where query_id = %s",
@@ -96,7 +96,6 @@ def main() -> None:
     conn = connect()
     cur = conn.cursor()
     cur.execute("alter session set use_cached_result = false")
-
 
     latest = scalar(
         cur,
