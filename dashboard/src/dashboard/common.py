@@ -19,10 +19,12 @@ NUMERIC = [
 # One fixed color per price area, used in every chart (colorblind-safe palette by Paul Tol)
 AREA_COLORS = {"SE1": "#0077BB", "SE2": "#33BBEE", "SE3": "#EE7733", "SE4": "#CC3311"}
 
+
 def snowflake_params() -> dict:
     # Azure: SNOWFLAKE_* env vars. Local: .streamlit/secrets.toml
     env = {k[10:].lower(): v for k, v in os.environ.items() if k.startswith("SNOWFLAKE_")}
     return env or dict(st.secrets["snowflake"])
+
 
 @st.cache_data(ttl=3600, show_spinner="Hämtar data från Snowflake...")
 def load_data() -> pd.DataFrame:
