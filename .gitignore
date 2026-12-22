@@ -56,3 +56,8 @@ logs/
 cache_*.parquet
 
 secrets.toml
+
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
