@@ -1,4 +1,5 @@
 import datetime as dt
+import os
 
 import pandas as pd
 import snowflake.connector
@@ -18,10 +19,14 @@ NUMERIC = [
 # One fixed color per price area, used in every chart (colorblind-safe palette by Paul Tol)
 AREA_COLORS = {"SE1": "#0077BB", "SE2": "#33BBEE", "SE3": "#EE7733", "SE4": "#CC3311"}
 
+def snowflake_params() -> dict:
+    # Azure: SNOWFLAKE_* env vars. Local: .streamlit/secrets.toml
+    env = {k[10:].lower(): v for k, v in os.environ.items() if k.startswith("SNOWFLAKE_")}
+    return env or dict(st.secrets["snowflake"])
 
 @st.cache_data(ttl=3600, show_spinner="Hämtar data från Snowflake...")
 def load_data() -> pd.DataFrame:
-    with snowflake.connector.connect(**st.secrets["snowflake"]) as conn:
+    with snowflake.connector.connect(**snowflake_params()) as conn:
         df = conn.cursor().execute("select * from marts.mart_price_weather").fetch_pandas_all()
     df.columns = df.columns.str.lower()
     df[NUMERIC] = df[NUMERIC].apply(pd.to_numeric)  # Snowflake can return Decimal
